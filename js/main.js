@@ -58,17 +58,24 @@
   if (footer) {
     var labels = {
       discord: "Discord", twitter: "X", youtube: "YouTube",
-      twitch: "Twitch", itch: "itch.io", press: "Press kit"
+      twitch: "Twitch", itch: "itch.io", press: "Press kit",
+      tiktok: "TikTok"
     };
     var links = CFG.links || {};
     var html = "";
+
+    function addLink(href, label) {
+      var ext = /^https?:/i.test(href) ? ' target="_blank" rel="noopener"' : "";
+      html += '<a href="' + href + '"' + ext + ">" + label + "</a>";
+    }
+
+    // Fixed leaders first: Press kit, then Steam. Then any socials that exist.
+    if (links.press) addLink(links.press, labels.press);
+    if (CFG.steamUrl) addLink(CFG.steamUrl, "Steam");
     Object.keys(labels).forEach(function (k) {
-      if (links[k]) {
-        var ext = /^https?:/i.test(links[k]) ? ' target="_blank" rel="noopener"' : "";
-        html += '<a href="' + links[k] + '"' + ext + ">" + labels[k] + "</a>";
-      }
+      if (k !== "press" && links[k]) addLink(links[k], labels[k]);
     });
-    if (CFG.steamUrl) html += '<a href="' + CFG.steamUrl + '" target="_blank" rel="noopener">Steam</a>';
+
     footer.innerHTML = html;
   }
 

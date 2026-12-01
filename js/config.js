@@ -20,7 +20,7 @@ window.POURHOUSE = {
   steamUrl: "https://store.steampowered.com/app/5223160/",
 
   /* Shown under the hero. Keep it vague until a date is locked. */
-  releaseWindow: "Coming to Steam April 2027",
+  releaseWindow: "Coming to Steam Q3 2027",
 
 
   /* ----------------------------------------------------------------------
@@ -47,12 +47,13 @@ window.POURHOUSE = {
         hidden from the footer automatically, so no dead links ever ship.
      ---------------------------------------------------------------------- */
   links: {
+    press:   "press.html",
     discord: null,
     twitter: null,
     youtube: "https://www.youtube.com/@GameDevBruno",
     twitch:  null,
-    itch:    null,
-    press:   "press.html"
+    itch:    null,    
+    tiktok: "https://www.tiktok.com/@gamedev_bruno"
   },
 
   /* Press / business contact. Shown on the press page. */
