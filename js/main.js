@@ -21,6 +21,22 @@
   if (rw && CFG.releaseWindow) rw.textContent = CFG.releaseWindow;
 
   /* ----------------------------------------------------------------------
+     ANALYTICS - every call goes through here because umami is missing
+     whenever a visitor blocks it, and that must never break the page.
+     ---------------------------------------------------------------------- */
+  function track(name) {
+    try {
+      if (window.umami) window.umami.track(name);
+    } catch (e) { /* stats are optional */ }
+  }
+
+  /* Steamworks' UTM report ties visits and wishlists back to these tags. */
+  function steamLink(placement) {
+    return CFG.steamUrl + (CFG.steamUrl.indexOf("?") === -1 ? "?" : "&") +
+      "utm_source=pourhousegame&utm_medium=website&utm_campaign=" + placement;
+  }
+
+  /* ----------------------------------------------------------------------
      WISHLIST BUTTONS - a real Steam link once config.steamUrl is set. Until
      then the same button points at the mailing list instead, so the page
      never ships a dead link to a store page that does not exist yet. It stays
@@ -34,7 +50,9 @@
   Array.prototype.forEach.call(document.querySelectorAll(".js-wishlist"), function (btn) {
     var inNav = !!btn.closest(".nav");
     if (CFG.steamUrl) {
-      btn.href = CFG.steamUrl;
+      var placement = inNav ? "nav" : btn.closest(".hero") ? "hero" : "confirmed";
+      btn.href = steamLink(placement);
+      btn.setAttribute("data-track", "Steam - " + placement);
       btn.target = "_blank";
       btn.rel = "noopener";
       btn.classList.remove("btn-pending");
@@ -64,20 +82,34 @@
     var links = CFG.links || {};
     var html = "";
 
-    function addLink(href, label) {
+    function addLink(href, label, event) {
       var ext = /^https?:/i.test(href) ? ' target="_blank" rel="noopener"' : "";
-      html += '<a href="' + href + '"' + ext + ">" + label + "</a>";
+      var tracked = event ? ' data-track="' + event + '"' : "";
+      html += '<a href="' + href.replace(/&/g, "&amp;") + '"' + ext + tracked + ">" + label + "</a>";
     }
 
     // Fixed leaders first: Press kit, then Steam. Then any socials that exist.
     if (links.press) addLink(links.press, labels.press);
-    if (CFG.steamUrl) addLink(CFG.steamUrl, "Steam");
+    if (CFG.steamUrl) addLink(steamLink("footer"), "Steam", "Steam - footer");
     Object.keys(labels).forEach(function (k) {
-      if (k !== "press" && links[k]) addLink(links[k], labels[k]);
+      if (k !== "press" && links[k]) addLink(links[k], labels[k], labels[k]);
     });
 
     footer.innerHTML = html;
   }
+
+  /* ----------------------------------------------------------------------
+     CLICK TRACKING - counts clicks on anything with a data-track name. Our
+     own listener rather than Umami's data-umami-event, which holds same-tab
+     links (the press downloads) until its request finishes.
+     ---------------------------------------------------------------------- */
+  function onTrackedClick(e) {
+    if (e.type === "auxclick" && e.button !== 1) return;  /* middle-click only */
+    var el = e.target.closest && e.target.closest("[data-track]");
+    if (el) track(el.getAttribute("data-track"));
+  }
+  document.addEventListener("click", onTrackedClick);
+  document.addEventListener("auxclick", onTrackedClick);
 
   /* ----------------------------------------------------------------------
      PRESS CREDIT LINK - names the store page once config.steamUrl is set.
@@ -312,6 +344,7 @@
         .then(function (r) { return r.ok ? r.json().catch(function () { return {}; }) : Promise.reject(r); })
         .then(function () {
           form.reset();
+          track("Newsletter signup");
           say("You're on the list. See you at last call.", "ok");
         })
         .catch(function () {

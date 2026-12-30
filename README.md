@@ -15,7 +15,7 @@ Nothing else needs touching.
 | Setting | What it does |
 |---|---|
 | `steamUrl` | While this is `null`, every wishlist button reads "Get on the list" and sends people to the mailing list instead. Paste the real store URL and every button becomes a live gold Steam link on its own. |
-| `releaseWindow` | The small line under the hero. Currently "Coming to Steam April 2027". |
+| `releaseWindow` | The small line under the hero. Currently "Coming to Steam Q3 2027". |
 | `kitFormAction` | The Kit (ConvertKit) form endpoint. Until it is set, the signup form says "Signups open soon" rather than failing silently. |
 | `links` | Discord, X, YouTube, Twitch, itch. Any left as `null` is left out of the footer, so a dead link can never ship. |
 | `contactEmail` | Press contact on the press page. Hidden until set. |
@@ -74,6 +74,20 @@ ours in the path and a determined bot can post straight at the Kit endpoint. The
 real protection is **double opt-in, which must be switched on in Kit's form
 settings**. An address that never confirms never joins the list. Turn on Kit's spam
 protection at the same time.
+
+---
+
+## Analytics
+
+Traffic and clicks go to [Umami](https://cloud.umami.is). The script tag is in the
+`<head>` of all three pages and only runs on `pourhousegame.com`, so local previews
+are never counted.
+
+To count clicks on a link, give it a name: `data-track="Some name"`. Steam links also
+carry UTM tags, which show up in the Steamworks UTM report.
+
+To leave your own visits out, open the live site, press F12, and run this in the
+Console once per browser: `localStorage.setItem("umami.disabled", "1")`
 
 ---
 
