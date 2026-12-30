@@ -605,6 +605,14 @@ h1, h2, h3 { margin: 0; line-height: 0.95; letter-spacing: -0.02em; overflow-wra
 }
 
 /* ----------------------------------------------------------------------
+   STEAM WIDGET
+   ---------------------------------------------------------------------- */
+.steam-widget { padding-bottom: clamp(4rem, 10vh, 7rem); }
+.steam-widget iframe { display: block; width: 100%; max-width: 646px; height: 190px; margin-inline: auto; border: 0; }
+/* Steam's layout covers its own text when squeezed; the nav button is enough there. */
+@media (max-width: 700px) { .steam-widget { display: none; } }
+
+/* ----------------------------------------------------------------------
    FOOTER
    ---------------------------------------------------------------------- */
 .footer { background: var(--ink); border-top: 2px solid rgba(253,213,106,0.16); padding-block: clamp(3rem, 8vh, 5rem) 2rem; }
